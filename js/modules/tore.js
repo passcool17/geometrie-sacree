@@ -3,6 +3,8 @@ import { ICONS, seg, bindSeg, readSlot, fmt } from '../ui.js';
 import { tonnetzPc, tonnetzTorus, midiToFreq, cents, NOTE_NAMES } from '../math.js';
 const COLS = 8, ROWS = 6, SZ = 25, S3 = Math.sqrt(3);
 const hue = (pc) => ((pc * 7) % 12) * 30;
+const BEAD_TOUCH_PX = 22; // 44 px touch target around each bead centre
+const TORUS_FIT = 2.12 + 0.11; // outer radius of the torus (R + r) + bead radius
 const INTERVALS = { '12': [2, 1, 'Octave'], '7': [3, 2, 'Quinte'], '5': [4, 3, 'Quarte'], '4': [5, 4, 'Tierce majeure'], '3': [6, 5, 'Tierce mineure'] };
 export function mount(root) {
   const S = { mode: 'note', rep: true, view: 'plan', last: null, iv: '7', tuning: 'juste', voices: [], stage: null, t: [] };
@@ -95,7 +97,7 @@ export function mount(root) {
 
   async function buildTorus(host) {
     const { createStage, THREE } = await import('../stage3d.js');
-    if (S.dead) return; const st = createStage(host, { dist: 6.2, onTap: tap }); S.stage = st;
+    if (S.dead) return; const st = createStage(host, { dist: 6.2, onTap: tap, fitRadius: TORUS_FIT }); S.stage = st;
     const R = 1.5, r = 0.62, P = (s, t, lift = 0) => { const u = 2 * Math.PI * t, v = 2 * Math.PI * s, rr = r + lift; return new THREE.Vector3((R + rr * Math.cos(v)) * Math.cos(u), rr * Math.sin(v), (R + rr * Math.cos(v)) * Math.sin(u)); };
     const wire = new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.TorusGeometry(R, r, 12, 36)), new THREE.LineBasicMaterial({ color: 0xece4d4, transparent: true, opacity: 0.1 }));
     wire.rotation.x = Math.PI / 2; st.group.add(wire);
@@ -110,14 +112,34 @@ export function mount(root) {
       st.group.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.85 })));
     };
     path(1 / 12, 1 / 4, 0xdcb766); path(1 / 3, 0, 0x74c4b2);
-    st.group.rotation.x = 0.5;
-    const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+    st.group.rotation.x = 0.5; if (navigator.webdriver) st.state.auto = false;
+    const proj = new THREE.Vector3(), tmp = new THREE.Matrix4();
     function tap(e) {
-      const b = st.renderer.domElement.getBoundingClientRect(); ndc.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1);
-      ray.setFromCamera(ndc, st.camera); const hit = ray.intersectObject(inst)[0];
-      if (hit) { const n = reps[hit.instanceId]; A.pluck(freq(n.pc), { gain: 0.24, dur: 1.2 }); said.textContent = `${NOTE_NAMES[n.pc]} — sur le tore, chaque note n’existe qu’une fois`; }
+      const b = st.renderer.domElement.getBoundingClientRect(), px = e.clientX - b.left, py = e.clientY - b.top;
+      let best = -1, bestD = BEAD_TOUCH_PX;
+      reps.forEach((n, i) => {
+        inst.getMatrixAt(i, tmp); proj.setFromMatrixPosition(tmp).applyMatrix4(inst.matrixWorld).project(st.camera);
+        const sx = ((proj.x + 1) / 2) * b.width, sy = ((1 - proj.y) / 2) * b.height, d = Math.hypot(sx - px, sy - py);
+        if (proj.z < 1 && d < bestD) { bestD = d; best = i; }
+      });
+      if (best >= 0) { const n = reps[best]; A.pluck(freq(n.pc), { gain: 0.24, dur: 1.2 }); said.textContent = `${NOTE_NAMES[n.pc]} — sur le tore, chaque note n’existe qu’une fois`; }
     }
     host.insertAdjacentHTML('beforeend', '<span class="stage-hint">Glisse pour tourner · touche une bille</span>');
+    // test hook (tests/qa011.mjs): bead centres in CSS px inside the canvas, projected radius, facing camera or not
+    if (navigator.webdriver) window.__gsToreBeads = () => {
+      const b = st.renderer.domElement.getBoundingClientRect(); st.scene.updateMatrixWorld();
+      const nrm = new THREE.Matrix3().getNormalMatrix(st.group.matrixWorld);
+      return reps.map((n, i) => {
+        inst.getMatrixAt(i, tmp); const local = new THREE.Vector3().setFromMatrixPosition(tmp);
+        const world = local.clone().applyMatrix4(inst.matrixWorld);
+        const dir = local.clone().sub(new THREE.Vector3(0, 0, 0)).normalize().applyMatrix3(nrm); // outward radial (torus axis = group y)
+        const toCam = st.camera.position.clone().sub(world).normalize();
+        const p = world.clone().project(st.camera);
+        const edge = world.clone().add(toCam.clone().cross(new THREE.Vector3(0, 1, 0)).normalize().multiplyScalar(0.11)).project(st.camera);
+        const x = ((p.x + 1) / 2) * b.width, y = ((1 - p.y) / 2) * b.height;
+        return { x, y, r: Math.hypot(((edge.x - p.x) / 2) * b.width, ((edge.y - p.y) / 2) * b.height), front: dir.dot(toCam) > 0, z: -world.distanceTo(st.camera.position), pc: n.pc };
+      });
+    };
   }
-  return () => { S.dead = true; stopVoices(); S.t.forEach(clearTimeout); S.stage?.dispose?.(); };
+  return () => { S.dead = true; delete window.__gsToreBeads; stopVoices(); S.t.forEach(clearTimeout); S.stage?.dispose?.(); };
 }

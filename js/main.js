@@ -1,6 +1,6 @@
 import * as A from './audio.js';
 import { ICONS, $, toast } from './ui.js';
-export const VERSION = '0.1.0';
+export const VERSION = '0.1.1';
 const G = 'fill="none" stroke="currentColor" stroke-width="1.3"';
 export const MODS = [
   { id: 'rodin', t: 'Cercle de Rodin', s: 'Neuf points, un doublement, un cycle qu’on voit et qu’on entend.', g: `<svg class="g" viewBox="0 0 48 48" ${G} aria-hidden="true"><circle cx="24" cy="24" r="19" stroke="#dcb766"/><path d="M36.2 9.4 42.7 27.3 33.5 40.5 14.5 40.5 5.3 27.3 11.8 9.4Z" stroke="#74c4b2"/><path d="M24 5v38" stroke-dasharray="2 3"/></svg>` },

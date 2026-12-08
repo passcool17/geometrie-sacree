@@ -4,25 +4,38 @@ let muted = localStorage.getItem('gs-muted') === '1';
 const listeners = new Set();
 const MAX_VOICES = 28;
 
+// v0.1.1: mute suspends the whole AudioContext, so every oscillator and noise source really stops.
+let suspendT = null, op = Promise.resolve();
 export function ensure() {
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
     ctx = new AC();
+    if (navigator.webdriver) window.__gsAudio = ctx; // test hook only
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 4;
     master = ctx.createGain(); master.gain.value = muted ? 0 : 0.85;
     bus = ctx.createGain(); bus.gain.value = 1;
     bus.connect(master); master.connect(comp); comp.connect(ctx.destination);
   }
-  if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+  clearTimeout(suspendT);
+  if (muted) { suspendLater(); return ctx; }
+  if (ctx.state !== 'running') op = op.then(() => ctx.resume()).catch(() => {});
   return ctx;
+}
+// Suspend after a short fade (the silent playing may lag, but never leaks sound).
+function suspendLater() {
+  clearTimeout(suspendT);
+  suspendT = setTimeout(() => { if (muted && ctx && ctx.state === 'running') op = op.then(() => ctx.suspend()).catch(() => {}); }, 250);
 }
 export const ready = () => !!ctx && ctx.state === 'running';
 export const isMuted = () => muted;
 export function setMuted(m) {
   muted = m; localStorage.setItem('gs-muted', m ? '1' : '0');
-  if (ctx) master.gain.setTargetAtTime(m ? 0 : 0.85, ctx.currentTime, 0.05);
+  if (ctx) {
+    master.gain.setTargetAtTime(m ? 0 : 0.85, ctx.currentTime, 0.05);
+    if (m) suspendLater(); else ensure();
+  }
   listeners.forEach((f) => f(m));
 }
 export const onMute = (f) => { listeners.add(f); return () => listeners.delete(f); };

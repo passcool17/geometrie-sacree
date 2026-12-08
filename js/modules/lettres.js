@@ -38,7 +38,7 @@ export function mount(root) {
       <p class="note">C’est une belle image pour se souvenir d’une idée. Les lettres, elles, se comptent : la parenté est exacte pour EARTH et HEART, approchée pour les deux autres.</p>`)}
   </div>`;
   const tilesEl = $('#tiles', root), verdict = $('#verdict', root), tbl = $('#tbl', root), wa = $('#wa', root), wb = $('#wb', root);
-  const TW = () => (tilesEl.clientWidth < 420 ? 40 : 50);
+  const TW = () => (tilesEl.clientWidth < 420 ? 48 : 56);
   function layout() {
     S.t.forEach(clearTimeout); S.t = [];
     const a = normalizeWord(S.a), b = normalizeWord(S.b), cmp = compareWords(a, b);
@@ -47,13 +47,13 @@ export function mount(root) {
     tilesEl.style.minHeight = `${tw * 2 + 70}px`;
     const used = new Array(b.length).fill(false);
     const tiles = [...a].map((ch, i) => {
-      const t = document.createElement('div'); t.className = 'tile'; t.textContent = ch; t.style.width = `${tw - 6}px`; t.style.height = `${tw + 6}px`; t.style.fontSize = `${tw * 0.55}px`;
+      const t = document.createElement('div'); t.className = 'tile'; t.textContent = ch; t.style.width = `${tw - 4}px`; t.style.height = `${tw + 6}px`; t.style.fontSize = `${tw * 0.55}px`;
       t.style.transform = `translate(${i * tw}px, 0)`; tilesEl.appendChild(t);
       const j = [...b].findIndex((c, k) => c === ch && !used[k]); if (j >= 0) used[j] = true;
       return { t, ch, j };
     });
     const missing = [...b].map((c, k) => (!used[k] ? k : -1)).filter((k) => k >= 0).map((k) => {
-      const t = document.createElement('div'); t.className = 'tile missing'; t.textContent = b[k]; t.style.width = `${tw - 6}px`; t.style.height = `${tw + 6}px`; t.style.fontSize = `${tw * 0.55}px`;
+      const t = document.createElement('div'); t.className = 'tile missing'; t.textContent = b[k]; t.style.width = `${tw - 4}px`; t.style.height = `${tw + 6}px`; t.style.fontSize = `${tw * 0.55}px`;
       t.style.transform = `translate(${k * tw}px, ${tw + 40}px)`; t.style.opacity = '0'; tilesEl.appendChild(t); return t;
     });
     S.arranged = false;
