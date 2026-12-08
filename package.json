@@ -1,0 +1,3 @@
+{ "name": "geometrie-sacree", "private": true, "type": "module", "version": "0.1.0",
+  "scripts": { "serve": "python3 -m http.server 38677", "test": "node tests/contract.mjs && node tests/e2e.mjs" },
+  "devDependencies": { "playwright-core": "^1.50.0" } }
