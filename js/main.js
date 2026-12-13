@@ -1,6 +1,7 @@
 import * as A from './audio.js';
 import { ICONS, $, toast } from './ui.js';
-export const VERSION = '0.1.1';
+import { initLiens, section as lkSection, constellation, parseHash, noteRetour, highlight } from './liens.js';
+export const VERSION = '0.1.2';
 const G = 'fill="none" stroke="currentColor" stroke-width="1.3"';
 export const MODS = [
   { id: 'rodin', t: 'Cercle de Rodin', s: 'Neuf points, un doublement, un cycle qu’on voit et qu’on entend.', g: `<svg class="g" viewBox="0 0 48 48" ${G} aria-hidden="true"><circle cx="24" cy="24" r="19" stroke="#dcb766"/><path d="M36.2 9.4 42.7 27.3 33.5 40.5 14.5 40.5 5.3 27.3 11.8 9.4Z" stroke="#74c4b2"/><path d="M24 5v38" stroke-dasharray="2 3"/></svg>` },
@@ -73,22 +74,30 @@ async function route() {
   nav.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   window.scrollTo(0, 0);
   const mod = MODS.find((m) => m.id === id);
-  if (!mod) { document.title = 'Géométrie sacrée · ce qui se confirme'; cleanup = home(); return; }
+  if (!mod) { document.title = 'Géométrie sacrée · ce qui se confirme'; cleanup = home(); main.insertAdjacentHTML('beforeend', lkSection('accueil', 'liens-accueil') + constellation('accueil')); deep(''); return; }
   document.title = `${mod.t} · Géométrie sacrée`;
   main.innerHTML = `<p class="num" role="status" style="color:var(--muted)">Chargement du module…</p>`;
   try {
     const m = await import(`./modules/${id}.js`);
     main.innerHTML = '';
     cleanup = m.mount(main, { mods: MODS, mod }) || (() => {});
+    main.insertAdjacentHTML('beforeend', lkSection(id, 'liens-' + id) + (id === 'conclusion' ? constellation('conclusion') : ''));
     const i = MODS.indexOf(mod), prev = MODS[i - 1], next = MODS[i + 1];
     main.insertAdjacentHTML('beforeend', `<nav class="next" aria-label="Module suivant">${prev ? `<a class="btn" href="#/${prev.id}">← ${prev.t}</a>` : '<a class="btn" href="#/">← Accueil</a>'}${next ? `<a class="btn primary" href="#/${next.id}">${next.t} →</a>` : ''}</nav>`);
     main.focus({ preventScroll: true });
+    deep(id);
   } catch (e) {
     console.error(e);
     main.innerHTML = `<p class="err" role="alert">Ce module n’a pas pu se charger (${String(e.message || e).slice(0, 120)}). Vérifie la connexion puis réessaie.</p><button class="btn" id="retry">${ICONS.reset} Réessayer</button>`;
     $('#retry').addEventListener('click', route);
   }
 }
+// Lien profond : #/<module>[/liens][?de=<appli>&retour=<élément>] ; pastille de retour vers l'autre appli.
+function deep(id) {
+  noteRetour('header.bar');
+  if (parseHash().parts[1] === 'liens') highlight(document.getElementById('liens-' + (id || 'accueil')));
+}
+initLiens({ app: 'gs', header: 'header.bar' });
 window.addEventListener('hashchange', route);
 route();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

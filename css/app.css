@@ -157,3 +157,8 @@ input[type=text]::placeholder { color: #8f8777; }
 /* inline links: vertical padding enlarges the touch area (inline boxes include padding in hit-testing), negative margin keeps the layout */
 #main p a, .src a, .foot a, .apps a:not(.btn) { display: inline-block; position: relative; z-index: 1; padding: 12px 3px; margin: -12px -3px; }
 .hit { fill: transparent; stroke: none; pointer-events: all; cursor: pointer; }
+
+/* v0.1.2 : liens entre applis (couleurs pour liens.css) */
+:root { --lk-bg: var(--ink-2); --lk-fg: var(--text); --lk-muted: var(--muted); --lk-line: var(--rule-2); --lk-card: var(--ink-3); --lk-accent: var(--gold); --lk-accent-ink: var(--gold-2); --lk-accent-bg: var(--gold); --lk-on-accent: #1a1408; --lk-etabli: var(--verd); --lk-trad: var(--gold-2); --lk-mod: var(--sky); }
+main > .lk-sec, main > .lk-const { max-width: 760px; margin-left: auto; margin-right: auto; }
+.lk-const-h { font-family: var(--serif); font-weight: 500; }
