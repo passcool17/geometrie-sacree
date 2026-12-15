@@ -1,4 +1,6 @@
-# Géométrie sacrée · ce qui se confirme (v0.1.2, prototype)
+# Géométrie sacrée · ce qui se confirme (v0.1.3, prototype)
+
+v0.1.3 (15 déc. 2026, go de Pascal « Go, corrige les deux », 8 h 41 heure de Toronto) : `js/liens.js` et `tests/liens.mjs` recopiés depuis l’Arbre des 32 Chemins 1.0.10 : la pastille de retour contracte « à le » en « au » (« Retour au Cabinet des 6 sources »). Fichiers communs de nouveau identiques dans les 3 applis. Manifeste sans champ `id` : identifiant par défaut = `start_url` `./`, résolu en /geometrie-sacree/.
 
 Application web interactive en français (mobile d'abord, ordinateur aussi). Sept modules : cercle de Rodin (mod 9), tore musical (Tonnetz), Merkaba et solides de Platon (Three.js), pentacles de Salomon (règle et compas), lettres THEATRE/EARTH/HEART/AETHER, onde et barrière (effet tunnel, Soleil, Casimir), méditation Merkaba et tore, plus une conclusion pratique avec 5 applications et 2 STL pour la Bambu P1S.
 

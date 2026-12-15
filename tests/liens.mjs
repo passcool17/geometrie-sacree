@@ -6,6 +6,8 @@ const ROOT = (process.argv.find((a) => /^https?:/.test(a)) || 'http://localhost:
 const SHOTS = process.env.SHOTS || '/workspace/liens-3-applis/shots/' + (ROOT.includes('github.io') ? 'live' : 'local');
 fs.mkdirSync(SHOTS, { recursive: true });
 const D = JSON.parse(fs.readFileSync(new URL('../liens.json', import.meta.url)));
+// v1.0.10 Arbre, puis Cabinet et Géométrie sacrée (15 déc. 2026) : « Retour à le … » devient « Retour au … » dans les 3 applis.
+const retourAttendu = (cible, court) => /^le /.test(court) ? 'Retour au ' + court.slice(3) : /^les /.test(court) ? 'Retour aux ' + court.slice(4) : 'Retour à ' + court;
 const P = { arbre: 'arbre-des-32-chemins/', cabinet: 'cabinet-des-6-sources/', gs: 'geometrie-sacree/' };
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; console.log('  ✗ ' + m); } };
@@ -74,7 +76,7 @@ for (const { l, h, t, an } of runs) {
   const inSheet = await page.evaluate(() => !!document.querySelector('dialog#sheet[open] .lk-retour-a'));
   const ret = page.locator(inSheet ? 'dialog#sheet[open] .lk-retour-a' : '.lk-retour:not(.lk-retour-in) .lk-retour-a');
   ok(await ret.isVisible(), tag + ' : pastille retour visible');
-  ok(N(await ret.textContent()).includes(N('Retour à ' + D.applis[H.app].court)), tag + ' : texte pastille');
+  ok(N(await ret.textContent()).includes(N(retourAttendu(T.app, D.applis[H.app].court))), tag + ' : texte pastille');
   ok(await overflow(page) <= 0, tag + ' : pas de débordement (arrivée)');
   if (!shot.retour) { await page.screenshot({ path: SHOTS + '/retour-' + T.app + '.png' }); shot.retour = 1; }
   await ret.click(); await page.waitForURL((u) => u.pathname.includes(P[H.app].slice(0, -1)), { timeout: 15000, waitUntil: 'domcontentloaded' }); await ready(page, H.app); await page.waitForTimeout(400);

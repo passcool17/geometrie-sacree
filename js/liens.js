@@ -103,6 +103,12 @@ function initSwipe() {
 }
 
 // ---- Pastille « Retour à … »
+// Contraction : « à le » devient « au », « à les » devient « aux » (v1.0.10).
+function retourTxt(court) {
+  if (/^le /.test(court)) return 'Retour au ' + court.slice(3);
+  if (/^les /.test(court)) return 'Retour aux ' + court.slice(4);
+  return 'Retour à ' + court;
+}
 const RKEY = 'liens.retour.' + location.pathname;
 let chipEl;
 function placeChip(header) { if (!chipEl) return; const h = document.querySelector(header); chipEl.style.top = Math.max(8, (h ? h.getBoundingClientRect().bottom : 0) + 8) + 'px'; }
@@ -111,7 +117,7 @@ function renderRetour(header) {
   if (!r || !D.applis[r.de] || r.de === APP) { chipEl?.remove(); chipEl = null; return; }
   if (!chipEl) { chipEl = document.createElement('div'); chipEl.className = 'lk-retour'; document.body.append(chipEl); }
   const ap = D.applis[r.de];
-  chipEl.innerHTML = '<a class="lk-retour-a" href="' + esc(urlTo(r.de, r.retour)) + '">' + SVG(I.back, 18) + '<span class="lk-ico lk-' + r.de + '">' + APP_ICON[r.de](18) + '</span><span>' + esc('Retour à ' + ap.court) + '</span></a><button type="button" class="lk-retour-x" aria-label="' + esc('Masquer le retour') + '">' + SVG(I.x, 18) + '</button>';
+  chipEl.innerHTML = '<a class="lk-retour-a" href="' + esc(urlTo(r.de, r.retour)) + '">' + SVG(I.back, 18) + '<span class="lk-ico lk-' + r.de + '">' + APP_ICON[r.de](18) + '</span><span>' + esc(retourTxt(ap.court)) + '</span></a><button type="button" class="lk-retour-x" aria-label="' + esc('Masquer le retour') + '">' + SVG(I.x, 18) + '</button>';
   chipEl.querySelector('.lk-retour-x').onclick = () => { try { sessionStorage.removeItem(RKEY); } catch { /* rien */ } chipEl.remove(); chipEl = null; buzz(); };
   chipEl.querySelector('.lk-retour-a').onclick = () => { buzz(); try { sessionStorage.removeItem(RKEY); } catch { /* rien */ } };
   placeChip(header);
@@ -120,7 +126,7 @@ function renderRetour(header) {
 export function retourInline() {
   let r = null; try { r = JSON.parse(sessionStorage.getItem(RKEY) || 'null'); } catch { /* rien */ }
   if (!r || !D.applis[r.de] || r.de === APP) return '';
-  return '<div class="lk-retour lk-retour-in"><a class="lk-retour-a" href="' + esc(urlTo(r.de, r.retour)) + '">' + SVG(I.back, 18) + '<span class="lk-ico lk-' + r.de + '">' + APP_ICON[r.de](18) + '</span><span>' + esc('Retour à ' + D.applis[r.de].court) + '</span></a></div>';
+  return '<div class="lk-retour lk-retour-in"><a class="lk-retour-a" href="' + esc(urlTo(r.de, r.retour)) + '">' + SVG(I.back, 18) + '<span class="lk-ico lk-' + r.de + '">' + APP_ICON[r.de](18) + '</span><span>' + esc(retourTxt(D.applis[r.de].court)) + '</span></a></div>';
 }
 // À appeler à chaque changement de hash : mémorise ?de=…&retour=… et affiche la pastille.
 export function noteRetour(header) {

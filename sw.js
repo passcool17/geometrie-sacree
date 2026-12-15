@@ -1,4 +1,4 @@
-const VERSION = 'geometrie-sacree-v0.1.2';
+const VERSION = 'geometrie-sacree-v0.1.3';
 const CORE = ['./', 'index.html', 'css/app.css', 'manifest.webmanifest', 'js/main.js', 'js/audio.js', 'js/ui.js', 'js/math.js', 'js/stage3d.js', 'js/liens.js', 'liens.json', 'liens.css',
   'js/modules/rodin.js', 'js/modules/tore.js', 'js/modules/solides.js', 'js/modules/pentacles.js', 'js/modules/lettres.js', 'js/modules/tunnel.js', 'js/modules/meditation.js', 'js/modules/conclusion.js',
   'vendor/three.module.min.js', 'fonts/fraunces-latin-wght-normal.woff2', 'fonts/fraunces-latin-wght-italic.woff2', 'fonts/inter-latin-wght-normal.woff2', 'icons/icon-192.png', 'icons/icon-512.png',
